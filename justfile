@@ -48,16 +48,14 @@ build-nightly:
 # Build + install
 install: build
     # Plugin
-    install -DT "target/release/{{ LIB_NAME }}" "{{ clean(PKGDIR + "/" + PLUGIN_PATH) }}"
+    sudo install -DT "target/release/{{ LIB_NAME }}" "{{ clean(PKGDIR + "/" + PLUGIN_PATH) }}"
 
     # Themes
-    install -m=0644 -Dt "{{ PKGDIR }}{{ THEMES_DIR }}" themes/games-default.rasi
-    install -m=0644 -Dt "{{ PKGDIR }}{{ THEMES_DIR }}" themes/games-smaller.rasi
+    sudo install -m=0644 -Dt "{{ PKGDIR }}{{ THEMES_DIR }}" themes/games-default.rasi
+    sudo install -m=0644 -Dt "{{ PKGDIR }}{{ THEMES_DIR }}" themes/games-smaller.rasi
 
     # License
-    install -Dt "{{ PKGDIR }}{{ LICENSES_DIR }}" LICENSE
-
-    cargo clean
+    sudo install -Dt "{{ PKGDIR }}{{ LICENSES_DIR }}" LICENSE
 
 # Uninstall
 uninstall:
