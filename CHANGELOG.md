@@ -4,6 +4,27 @@ All notable changes to this project will be documented in this file.
 ---
 ## [unreleased]
 
+### Bug Fixes
+
+- **(config)** always use a default config - ([ac2d1d6](https://github.com/rolv-apneseth/rofi-games/commit/ac2d1d6d9b6e84fdba2fb82ab5e53d74145e04f9))
+- **(just)** use sudo inline to avoid needing root for Rust build - ([29c0b8b](https://github.com/rolv-apneseth/rofi-games/commit/29c0b8b719ac8ae3cb93793359f63bb59c8699ab))
+- **(just)** use RUST_LOG=debug for run commands - ([fdc7deb](https://github.com/rolv-apneseth/rofi-games/commit/fdc7debcb3f090925c6b3b17b634b7956be5f022))
+
+### Features
+
+- **(lib_game_detector)** bump to 0.0.40 - ([7ecfea3](https://github.com/rolv-apneseth/rofi-games/commit/7ecfea3f87140eb72f5eedd7c0f8dd9c8312fa64))
+
+### Miscellaneous Tasks
+
+- bump deps - ([2d20409](https://github.com/rolv-apneseth/rofi-games/commit/2d204094daa2c7b4be7ff3c96bb2ac6388f8488d))
+
+### Refactoring
+
+- adjust some logging lines, add a couple more - ([e5eabce](https://github.com/rolv-apneseth/rofi-games/commit/e5eabce99ef93a0a8f07f7f464e4b4e3b5a1476d))
+
+---
+## [1.19.0](https://github.com/rolv-apneseth/rofi-games/compare/v1.18.0..v1.19.0) - 2026-09-25
+
 ### Features
 
 - **(lib_game_detector)** add support for custom bottles directory - ([d6cc99a](https://github.com/rolv-apneseth/rofi-games/commit/d6cc99aee6070b164afeb9fb2255d581c4307581))
