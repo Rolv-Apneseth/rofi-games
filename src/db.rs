@@ -3,7 +3,7 @@ use std::{fs::create_dir, io::Cursor, path::PathBuf};
 use byteorder::{self, LittleEndian, ReadBytesExt};
 use dirs::data_dir;
 use redb::{Database, DatabaseError, TableDefinition, TypeName};
-use tracing::{error, trace};
+use tracing::{debug, error, info};
 
 use crate::{data::GameWithData, utils::now};
 
@@ -67,7 +67,8 @@ fn get_path_db() -> PathBuf {
         .join("rofi-games");
 
     if !parent.is_dir() {
-        let _ = create_dir(&parent).inspect_err(|e| error!("Could not create data dir: {e}"));
+        info!("creating dir at {}", parent.display());
+        let _ = create_dir(&parent).inspect_err(|e| error!("Could not create data dir: {e:#}"));
     }
 
     parent.join("access_data.db")
@@ -75,19 +76,19 @@ fn get_path_db() -> PathBuf {
 
 pub fn init_db() -> Result<redb::Database, DatabaseError> {
     let path_db = get_path_db();
-    trace!("initialising DB at {path_db:?}");
+    debug!("initialising DB at {}", path_db.display());
 
     Database::create(path_db)
 }
 
 pub fn bump_entry(db: &Database, entry: &GameWithData) -> Result<(), redb::Error> {
-    trace!("Bumping access data DB entry for '{}'", entry.title);
+    info!("Bumping access data DB entry for '{}'", entry.title);
 
     let write_txn = db.begin_write()?;
     {
         let mut table = write_txn
             .open_table(TABLE)
-            .inspect_err(|e| error!("failed to open DB table: {e}"))
+            .inspect_err(|e| error!("failed to open DB table: {e:#}"))
             .unwrap();
 
         let _ = table.insert(
@@ -104,17 +105,17 @@ pub fn bump_entry(db: &Database, entry: &GameWithData) -> Result<(), redb::Error
 }
 
 pub fn delete_entry(db: &Database, entry_title: &str) -> Result<Option<AccessData>, redb::Error> {
-    trace!("Deleting access data DB entry for '{}'", entry_title);
+    info!("Deleting access data DB entry for '{}'", entry_title);
 
     let write_txn = db.begin_write()?;
     let opt = {
         let mut table = write_txn
             .open_table(TABLE)
-            .inspect_err(|e| error!("failed to open DB table: {e}"))?;
+            .inspect_err(|e| error!("failed to open DB table: {e:#}"))?;
 
         table
             .remove(entry_title)
-            .inspect_err(|e| error!("failed to remove entry from DB: {e}"))?
+            .inspect_err(|e| error!("failed to remove entry from DB: {e:#}"))?
             .map(|o| o.value())
     };
     write_txn.commit()?;

@@ -85,7 +85,7 @@ pub fn read_config() -> Option<Config> {
         return None;
     }
 
-    debug!("Config file found at {:?}", &path_config);
+    debug!("config file found at {}", path_config.display());
 
     let Ok(contents) = read_to_string(path_config) else {
         error!("Could not read config file contents");
@@ -93,13 +93,8 @@ pub fn read_config() -> Option<Config> {
     };
 
     toml::from_str::<Config>(&contents)
-        .map_err(|e| {
-            error!("Error parsing config: {:?}", e.message());
-            if let Some(source) = e.source() {
-                error!("Caused by: {source}");
-            };
-        })
-        .ok()
+        .map_err(|e| error!("Error parsing config: {e:#}"))
+        .unwrap_or_default()
 }
 
 impl Config {
@@ -337,6 +332,7 @@ impl Config {
     pub fn sort_entries(&self, entries: &mut [GameWithData]) {
         let sort_order = &self.sort.order;
         let reverse = self.sort.reverse;
+        debug!("using sort order: {sort_order:?} (reverse: {reverse})");
 
         // NOTE: All sorting methods fallback to alphabetical sort for equal entries
         fn fallback_alphabetical(a: &GameWithData, b: &GameWithData) -> Ordering {
