@@ -70,11 +70,11 @@ clean:
 
 # Run with specific theme
 run THEME=("games-default"):
-    rofi -modi games -show games -theme {{ THEME }}
+    RUST_LOG=debug rofi -modi games -show games -theme {{ THEME }}
 
 # Run with no theme
 run-bare:
-    rofi -modi games -show games -show-icons
+    RUST_LOG=debug rofi -modi games -show games -show-icons
 
 # Rebuild and replace plugin file whenever a `.rs` file is updated
 develop:
