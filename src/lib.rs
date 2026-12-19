@@ -41,7 +41,7 @@ impl Mode<'_> {
             .expect("Selected index is out-of-bounds");
 
         if let Err(e) = bump_entry(&self.db, selected) {
-            error!("failed to bump access data DB entry: {e}");
+            error!("failed to bump access data DB entry: {e:#}");
         };
 
         selected
@@ -50,13 +50,18 @@ impl Mode<'_> {
     /// Attempts to launch selected game
     fn handle_regular_event_ok(&mut self, selected: usize) {
         let selected_entry = self.get_selected_entry(selected);
+        debug!(
+            "Selected entry: {} ({})",
+            selected_entry.title, selected_entry.source
+        );
+
         if let Err(e) = selected_entry
             .launch_command
             .stdout(process::Stdio::null())
             .stderr(process::Stdio::null())
             .spawn()
         {
-            error!("There was an error launching a game:\n{e}");
+            error!("There was an error launching a game:\n{e:#}");
             debug!(
                 "Launched with command:\n\t{:?}",
                 selected_entry.launch_command
@@ -67,6 +72,11 @@ impl Mode<'_> {
     /// Attempts to open root directory of selected game
     fn handle_alt_event_ok(&mut self, selected: usize) {
         let selected_entry = self.get_selected_entry(selected);
+        debug!(
+            "Selected entry: {} ({})",
+            selected_entry.title, selected_entry.source
+        );
+
         match selected_entry
             .path_game_dir
             .as_ref()
@@ -84,7 +94,7 @@ impl Mode<'_> {
             }
             None => {
                 error!(
-                    "Game directory for '({:?})' could not be found.",
+                    "Game directory for '{}' could not be found.",
                     selected_entry.title
                 )
             }
@@ -96,8 +106,8 @@ impl Mode<'_> {
         let title = { self.get_selected_entry(selected).title.clone() };
         match delete_entry(&self.db, title.as_str()) {
             Ok(Some(_)) => {}
-            Ok(None) => warn!("could not find access data for entry {title}"),
-            Err(e) => error!("failed to delete access data for entry {title}: {e}"),
+            Ok(None) => warn!("could not find access data for entry '{title}'"),
+            Err(e) => error!("failed to delete access data for entry '{title}': {e:#}"),
         };
     }
 
@@ -140,7 +150,7 @@ impl<'rofi> rofi_mode::Mode<'rofi> for Mode<'rofi> {
 
         info!("{} v{}", env!("CARGO_PKG_NAME"), env!("CARGO_PKG_VERSION"));
 
-        let db = init_db().map_err(|e| error!("failed initialising DB: {e}"))?;
+        let db = init_db().map_err(|e| error!("failed initialising DB: {e:#}"))?;
         let config = read_config();
 
         let entries = Self::get_entries(&db, config.as_ref())?;
@@ -220,7 +230,7 @@ impl<'rofi> rofi_mode::Mode<'rofi> for Mode<'rofi> {
 
         // Compact DB to save space (1.1M -> 53k on my machine™ with a couple entries)
         if let Err(e) = self.db.compact() {
-            error!("failed to compact DB: {e}");
+            error!("failed to compact DB: {e:#}");
         };
 
         Action::Exit
