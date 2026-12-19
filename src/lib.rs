@@ -25,7 +25,7 @@ struct Mode<'rofi> {
     entries: Vec<GameWithData>,
     api: rofi_mode::Api<'rofi>,
     db: Database,
-    config: Option<Config>,
+    config: Config,
 }
 
 // UTILS
@@ -115,15 +115,13 @@ impl Mode<'_> {
     ///
     /// Exists in a separate method because the entries need to be re-generated in the case of
     /// the user deleting access data (sort order likely to change).
-    fn get_entries(db: &Database, config: Option<&Config>) -> Result<Vec<GameWithData>, ()> {
+    fn get_entries(db: &Database, config: &Config) -> Result<Vec<GameWithData>, ()> {
         let games = get_detector().get_all_detected_games();
-        let mut entries =
-            wrap_games(games, db).map_err(|e| error!("failed to wrap games in inner type: {e}"))?;
+        let mut entries = wrap_games(games, db)
+            .map_err(|e| error!("failed to wrap games in inner type: {e:#}"))?;
 
         // Apply config, adding custom entries and sorting entries
-        if let Some(config) = config {
-            config.apply(&mut entries);
-        };
+        config.apply(&mut entries);
 
         Ok(entries)
     }
@@ -153,7 +151,7 @@ impl<'rofi> rofi_mode::Mode<'rofi> for Mode<'rofi> {
         let db = init_db().map_err(|e| error!("failed initialising DB: {e:#}"))?;
         let config = read_config();
 
-        let entries = Self::get_entries(&db, config.as_ref())?;
+        let entries = Self::get_entries(&db, &config)?;
 
         Ok(Mode {
             entries,
@@ -173,14 +171,12 @@ impl<'rofi> rofi_mode::Mode<'rofi> for Mode<'rofi> {
         let mut show_source = true;
         let mut use_bold_title = true;
 
-        if let Some(conf) = self.config.as_ref() {
-            if let Some(s) = conf.show_entry_source_text {
-                show_source = s;
-            }
+        if let Some(s) = self.config.show_entry_source_text {
+            show_source = s;
+        }
 
-            if let Some(b) = conf.use_bold_entry_title {
-                use_bold_title = b;
-            }
+        if let Some(b) = self.config.use_bold_entry_title {
+            use_bold_title = b;
         }
 
         let title = if use_bold_title {
@@ -214,8 +210,8 @@ impl<'rofi> rofi_mode::Mode<'rofi> for Mode<'rofi> {
             // User deleted an entry from the list
             Event::DeleteEntry { selected } => {
                 self.handle_delete_event(selected);
-                self.entries = Self::get_entries(&self.db, self.config.as_ref())
-                    .expect("failed resetting entries");
+                self.entries =
+                    Self::get_entries(&self.db, &self.config).expect("failed resetting entries");
                 return Action::Reset;
             }
 

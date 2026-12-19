@@ -2,8 +2,7 @@ use dirs::config_dir;
 use lib_game_detector::data::{Game, SupportedLaunchers};
 use serde::Deserialize;
 use std::{
-    cmp::Ordering, collections::HashMap, error::Error, fs::read_to_string, path::PathBuf,
-    process::Command,
+    cmp::Ordering, collections::HashMap, fs::read_to_string, path::PathBuf, process::Command,
 };
 use tracing::{debug, error, trace, warn};
 
@@ -77,19 +76,26 @@ struct LauncherConfig {
     path_fallback_box_art: Option<String>,
 }
 
-pub fn read_config() -> Option<Config> {
-    let path_config = config_dir()?.join("rofi-games").join("config.toml");
+pub fn read_config() -> Config {
+    let path_user_config = config_dir().expect("finds user config dir on Linux");
+    let path_config = path_user_config.join("rofi-games").join("config.toml");
 
     if !path_config.is_file() {
-        debug!("Config file not found at {path_config:?}");
-        return None;
+        debug!(
+            "config file not found at {}, using defaults",
+            path_config.display()
+        );
+        return Config::default();
     }
 
     debug!("config file found at {}", path_config.display());
 
-    let Ok(contents) = read_to_string(path_config) else {
-        error!("Could not read config file contents");
-        return None;
+    let Ok(contents) = read_to_string(&path_config) else {
+        error!(
+            "could not read file contents of config file at {}, using defaults",
+            path_config.display()
+        );
+        return Config::default();
     };
 
     toml::from_str::<Config>(&contents)
@@ -640,15 +646,13 @@ pub mod test_config {
     fn test_add_custom_entries_box_art(range: Range<u16>, box_art_dir: Option<String>) {
         let mut entries = get_dummy_games();
 
-        let path: String;
-        let final_path_to_match: PathBuf;
-
-        if box_art_dir.is_some() {
-            path = file!().replace("src/", "");
-            final_path_to_match = PathBuf::from(box_art_dir.clone().unwrap()).join(path.clone());
+        let (final_path_to_match, path) = if box_art_dir.is_some() {
+            let path = file!().replace("src/", "");
+            let path_match = PathBuf::from(box_art_dir.clone().unwrap()).join(path.clone());
+            (path_match, path)
         } else {
-            path = file!().to_owned();
-            final_path_to_match = PathBuf::from(path.clone());
+            let path = file!().to_owned();
+            (PathBuf::from(path.clone()), path)
         };
 
         Config {
